@@ -61,22 +61,22 @@ export default function ModalMemoria({ visible, date, onRequestClose, onSaved, c
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onRequestClose}>
       <Pressable style={styles.backdrop} onPress={onRequestClose}>
-        <View style={[styles.sheet, { backgroundColor: theme.colors.background }]}>
+        <View style={[styles.sheet, { backgroundColor: theme.colors.card }]}>
           <Text style={[styles.title, { color: theme.colors.text }]}>Recuerdos {date}</Text>
           <Text style={[styles.subtitle, { color: theme.colors.muted }]}>{currentMemories?.length || 0} guardados</Text>
           <View style={styles.row}>
-            <Pressable style={styles.action} onPress={() => agregarDesdeGaleria('image')} disabled={isSaving}>
+            <Pressable style={[styles.action, { backgroundColor: theme.colors.primary }]} onPress={() => agregarDesdeGaleria('image')} disabled={isSaving}>
               <Text style={styles.actionText}>Agregar Foto</Text>
             </Pressable>
-            <Pressable style={styles.action} onPress={() => agregarDesdeGaleria('video')} disabled={isSaving}>
+            <Pressable style={[styles.action, { backgroundColor: theme.colors.primaryAlt }]} onPress={() => agregarDesdeGaleria('video')} disabled={isSaving}>
               <Text style={styles.actionText}>Agregar Video</Text>
             </Pressable>
           </View>
           <View style={styles.row}>
-            <Pressable style={styles.actionSecondary} onPress={() => capturarConCamara('image')} disabled={isSaving}>
+            <Pressable style={[styles.actionSecondary, { backgroundColor: theme.colors.primary }]} onPress={() => capturarConCamara('image')} disabled={isSaving}>
               <Text style={styles.actionSecondaryText}>Tomar Foto</Text>
             </Pressable>
-            <Pressable style={styles.actionSecondary} onPress={() => capturarConCamara('video')} disabled={isSaving}>
+            <Pressable style={[styles.actionSecondary, { backgroundColor: theme.colors.primaryAlt }]} onPress={() => capturarConCamara('video')} disabled={isSaving}>
               <Text style={styles.actionSecondaryText}>Grabar Video</Text>
             </Pressable>
           </View>
@@ -95,8 +95,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700' },
   subtitle: { fontSize: 14, color: '#495057', marginTop: 2 },
   row: { flexDirection: 'row', gap: 12, marginTop: 16 },
-  action: { flex: 1, backgroundColor: '#4dabf7', paddingVertical: 12, borderRadius: 10, alignItems: 'center' },
-  actionSecondary: { flex: 1, backgroundColor: '#1971c2', paddingVertical: 10, borderRadius: 10, alignItems: 'center' },
+  action: { flex: 1, paddingVertical: 12, borderRadius: 10, alignItems: 'center' },
+  actionSecondary: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center' },
   actionText: { color: '#fff', fontWeight: '600' },
   actionSecondaryText: { color: '#fff', fontWeight: '600' },
   delete: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },

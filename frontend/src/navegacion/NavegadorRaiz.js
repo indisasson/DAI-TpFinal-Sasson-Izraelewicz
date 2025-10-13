@@ -7,12 +7,13 @@ import PaginaCamara from '../pages/PaginaCamara';
 import PaginaGaleria from '../pages/PaginaGaleria';
 import { useTheme } from '../tema/ContextoTema';
 import { Notifications } from '../../../backend/funcionalidades/notificaciones';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
 
 function TabsPrincipal() {
+  const { theme } = useTheme();
   return (
     <Tabs.Navigator
       screenOptions={{
@@ -24,24 +25,21 @@ function TabsPrincipal() {
           left: 16,
           right: 16,
           borderRadius: 24,
-          height: 60,
-          paddingBottom: 8,
-          paddingTop: 8,
-          backgroundColor: '#111827',
+          height: 64,
+          paddingBottom: 10,
+          paddingTop: 10,
+          backgroundColor: theme.mode === 'dark' ? '#171317' : theme.colors.card,
           borderTopWidth: 0,
-          elevation: 6,
-          shadowColor: '#000',
-          shadowOpacity: 0.15,
-          shadowOffset: { width: 0, height: 4 },
-          shadowRadius: 12,
+          ...(theme.shadows?.soft || {}),
         },
-        tabBarActiveTintColor: '#fff',
-        tabBarInactiveTintColor: '#9ca3af',
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarInactiveTintColor: theme.mode === 'dark' ? '#8b8b8f' : '#b8b8c0',
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
       }}
     >
-      <Tabs.Screen name="Calendario" component={PaginaCalendario} options={{ title: 'Calendario', tabBarIcon: ({ color }) => (<MaterialCommunityIcons name="calendar-month" color={color} size={24} />) }} />
-      <Tabs.Screen name="Camara" component={PaginaCamara} options={{ title: 'Cámara', tabBarIcon: ({ color }) => (<MaterialCommunityIcons name="camera" color={color} size={24} />) }} />
-      <Tabs.Screen name="Galeria" component={PaginaGaleria} options={{ title: 'Galería', tabBarIcon: ({ color }) => (<MaterialCommunityIcons name="image-multiple" color={color} size={24} />) }} />
+      <Tabs.Screen name="Calendario" component={PaginaCalendario} options={{ title: 'Calendario', tabBarIcon: ({ color, focused }) => (<Ionicons name={focused ? 'calendar' : 'calendar-outline'} color={color} size={24} />) }} />
+      <Tabs.Screen name="Camara" component={PaginaCamara} options={{ title: 'Cámara', tabBarIcon: ({ color, focused }) => (<Ionicons name={focused ? 'camera' : 'camera-outline'} color={color} size={24} />) }} />
+      <Tabs.Screen name="Galeria" component={PaginaGaleria} options={{ title: 'Galería', tabBarIcon: ({ color, focused }) => (<Ionicons name={focused ? 'images' : 'images-outline'} color={color} size={24} />) }} />
     </Tabs.Navigator>
   );
 }

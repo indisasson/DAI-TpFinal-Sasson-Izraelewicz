@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, Pressable, Image, FlatList, Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Calendar } from '../../../backend/funcionalidades/calendario';
 import ModalMemoria from '../componentes/ModalMemoria';
 import VisorMedios from '../componentes/VisorMedios';
@@ -7,6 +8,7 @@ import { eliminarMemoria } from '../almacenamiento/memorias';
 import { cargarTodasLasMemorias, obtenerMemoriasPorFecha } from '../almacenamiento/memorias';
 import { programarRecordatorioAnual } from '../../../backend/funcionalidades/notificaciones';
 import { useTheme } from '../tema/ContextoTema';
+import { getVideoThumbnailAsync } from '../../../backend/funcionalidades/video';
 
 export default function PaginaCalendario({ route }) {
   const { theme, toggle } = useTheme();
@@ -21,6 +23,11 @@ export default function PaginaCalendario({ route }) {
       setIndiceMemorias(todas);
     })();
   }, []);
+
+  async function refrescar() {
+    const todas = await cargarTodasLasMemorias();
+    setIndiceMemorias(todas);
+  }
 
   useEffect(() => {
     const params = route?.params;
@@ -39,11 +46,11 @@ export default function PaginaCalendario({ route }) {
     const marcas = {};
     Object.keys(indiceMemorias).forEach((clave) => {
       if (indiceMemorias[clave] && indiceMemorias[clave].length > 0) {
-        marcas[clave] = { marked: true, dotColor: '#ff6b6b' };
+        marcas[clave] = { marked: true, dotColor: theme.colors.primary };
       }
     });
     if (fechaSeleccionada) {
-      marcas[fechaSeleccionada] = { ...(marcas[fechaSeleccionada] || {}), selected: true, selectedColor: '#4dabf7' };
+      marcas[fechaSeleccionada] = { ...(marcas[fechaSeleccionada] || {}), selected: true, selectedColor: theme.colors.primary };
     }
     return marcas;
   }, [indiceMemorias, fechaSeleccionada]);
@@ -91,7 +98,9 @@ export default function PaginaCalendario({ route }) {
       <View style={[styles.previewBar, { backgroundColor: theme.colors.card, borderTopWidth: 1, borderTopColor: theme.colors.border } ]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12 }}>
           <Text style={[styles.previewTitle, { color: theme.colors.text }]}>Recuerdos del día</Text>
-          
+          <Pressable onPress={refrescar} style={[styles.refreshBtn, { backgroundColor: theme.colors.primary }]}>
+            <Ionicons name="refresh" size={18} color="#fff" />
+          </Pressable>
         </View>
         <FlatList
           horizontal
@@ -104,9 +113,7 @@ export default function PaginaCalendario({ route }) {
               {item.type === 'image' ? (
                 <Image source={{ uri: item.uri }} style={styles.thumbImage} />
               ) : (
-                <View style={[styles.videoBadge, { backgroundColor: theme.colors.primary }]}>
-                  <Text style={styles.videoText}>Video</Text>
-                </View>
+                <VideoThumb uri={item.uri} />
               )}
             </Pressable>
           )}
@@ -150,9 +157,26 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   thumbImage: { width: '100%', height: '100%' },
-  videoBadge: { paddingHorizontal: 8, paddingVertical: 4, backgroundColor: '#343a40', borderRadius: 6 },
+  videoBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
   videoText: { color: '#fff', fontSize: 12 },
   emptyText: { color: '#868e96', fontSize: 14, paddingHorizontal: 12 },
+  refreshBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20 },
 });
+
+function VideoThumb({ uri }) {
+  const [thumb, setThumb] = React.useState(null);
+  React.useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await getVideoThumbnailAsync(uri, { time: 500 });
+        if (mounted) setThumb(res.uri);
+      } catch {}
+    })();
+    return () => { mounted = false; };
+  }, [uri]);
+  if (!thumb) return <View style={{ width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.06)' }} />;
+  return <Image source={{ uri: thumb }} style={styles.thumbImage} />;
+}
 
 

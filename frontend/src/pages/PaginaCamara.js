@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
+import { useTheme } from '../tema/ContextoTema';
 import { ImagePicker } from '../../../backend/funcionalidades/selectorMedios';
 import { Calendar } from '../../../backend/funcionalidades/calendario';
 import { guardarMemoriaParaFecha } from '../almacenamiento/memorias';
 
 export default function PaginaCamara() {
+  const { theme } = useTheme();
   const [fecha, setFecha] = useState(new Date());
   const [mostrarCalendario, setMostrarCalendario] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -42,11 +44,11 @@ export default function PaginaCamara() {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Cámara</Text>
-      <Pressable style={styles.btn} onPress={() => capturar('image')} disabled={guardando}><Text style={styles.btnText}>Tomar Foto</Text></Pressable>
-      <Pressable style={styles.btn} onPress={() => capturar('video')} disabled={guardando}><Text style={styles.btnText}>Grabar Video</Text></Pressable>
-      <Pressable style={styles.pickerBtn} onPress={() => setMostrarCalendario((v) => !v)}><Text>Elegir fecha destino: {fecha.toISOString().slice(0,10)}</Text></Pressable>
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <Text style={[styles.title, { color: theme.colors.text }]}>Cámara</Text>
+      <Pressable style={[styles.btn, { backgroundColor: theme.colors.primary }]} onPress={() => capturar('image')} disabled={guardando}><Text style={styles.btnText}>Tomar Foto</Text></Pressable>
+      <Pressable style={[styles.btn, { backgroundColor: theme.colors.primaryAlt }]} onPress={() => capturar('video')} disabled={guardando}><Text style={styles.btnText}>Grabar Video</Text></Pressable>
+      <Pressable style={[styles.pickerBtn, { backgroundColor: theme.colors.surface }]} onPress={() => setMostrarCalendario((v) => !v)}><Text style={{ color: theme.colors.text }}>Elegir fecha destino: {fecha.toISOString().slice(0,10)}</Text></Pressable>
       {mostrarCalendario && (
         <Calendar
           onDayPress={(day) => { setFecha(new Date(day.dateString + 'T00:00:00')); setMostrarCalendario(false); }}
@@ -61,9 +63,9 @@ export default function PaginaCamara() {
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   title: { fontSize: 20, fontWeight: '700', marginBottom: 12 },
-  btn: { backgroundColor: '#2563eb', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, marginTop: 10 },
+  btn: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, marginTop: 10 },
   btnText: { color: '#fff', fontWeight: '700' },
-  pickerBtn: { marginTop: 16, padding: 10, borderRadius: 8, backgroundColor: '#e5e7eb' },
+  pickerBtn: { marginTop: 16, padding: 10, borderRadius: 8 },
 });
 
 
